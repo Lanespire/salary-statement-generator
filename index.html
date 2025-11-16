@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="無料で使える給与明細作成ツール。役員報酬・給与明細を簡単に作成・印刷できます。">
+    <meta name="keywords" content="給与明細,役員報酬,明細書作成,無料ツール,給与計算">
+    <meta name="author" content="Salary Statement Generator">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="給与明細作成ツール">
+    <meta property="og:description" content="無料で使える給与明細作成ツール">
+    <meta property="og:type" content="website">
+    <title>給与明細作成ツール - 無料で簡単作成</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Yu Gothic', 'Meiryo', sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .input-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 250px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+            color: #4CAF50;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        /* 給与明細書のスタイル */
+        .meisai {
+            background: white;
+            padding: 40px;
+            margin: 0 auto;
+            width: 210mm;
+            min-height: 297mm;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .meisai-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px double #333;
+            padding-bottom: 15px;
+        }
+        
+        .meisai-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .meisai-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .meisai-info-left, .meisai-info-right {
+            line-height: 1.8;
+        }
+        
+        .meisai-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .meisai-table th {
+            background: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #333;
+            font-size: 14px;
+        }
+        
+        .meisai-table td {
+            padding: 10px 12px;
+            border: 1px solid #333;
+            font-size: 14px;
+        }
+        
+        .meisai-table .item-name {
+            width: 60%;
+        }
+        
+        .meisai-table .amount {
+            width: 40%;
+            text-align: right;
+        }
+        
+        .total-row {
+            font-weight: bold;
+            background: #f9f9f9;
+        }
+        
+        .final-amount {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border: 2px solid #333;
+        }
+        
+        .notes {
+            margin-top: 30px;
+            padding: 15px;
+            background: #fffacd;
+            border-left: 4px solid #ffa500;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .input-section, button {
+                display: none !important;
+            }
+            
+            .meisai {
+                box-shadow: none;
+                padding: 20mm;
+            }
+            
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-section">
+            <h2>給与明細入力フォーム</h2>
+            
+            <div class="section-title">■ 基本情報</div>
+            <div class="form-group">
+                <label>支給年月:</label>
+                <input type="text" id="payMonth" placeholder="例: 2024年11月" required>
+            </div>
+            <div class="form-group">
+                <label>会社名:</label>
+                <input type="text" id="companyName" placeholder="例: 株式会社○○" required>
+            </div>
+            <div class="form-group">
+                <label>氏名:</label>
+                <input type="text" id="employeeName" placeholder="" required>
+            </div>
+            <div class="form-group">
+                <label>役職:</label>
+                <input type="text" id="position" placeholder="例: 代表取締役">
+            </div>
+            
+            <div class="section-title">■ 支給項目</div>
+            <div class="form-group">
+                <label>役員報酬(基本給):</label>
+                <input type="number" id="baseSalary" placeholder="" required>
+            </div>
+            <div class="form-group">
+                <label>通勤手当:</label>
+                <input type="number" id="commuteAllowance" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>その他手当:</label>
+                <input type="number" id="otherAllowance" placeholder="">
+            </div>
+            
+            <div class="section-title">■ 控除項目</div>
+            <div class="form-group">
+                <label>健康保険料:</label>
+                <input type="number" id="healthInsurance" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>厚生年金保険料:</label>
+                <input type="number" id="pensionInsurance" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>介護保険料(40歳以上):</label>
+                <input type="number" id="careInsurance" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>雇用保険料:</label>
+                <input type="number" id="employmentInsurance" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>所得税:</label>
+                <input type="number" id="incomeTax" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>住民税:</label>
+                <input type="number" id="residentTax" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>その他控除:</label>
+                <input type="number" id="otherDeduction" placeholder="">
+            </div>
+            
+            <div class="section-title">■ 備考</div>
+            <div class="form-group">
+                <label>備考欄:</label>
+                <input type="text" id="notes" placeholder="" style="width: 500px;">
+            </div>
+            
+            <button onclick="generateMeisai()">給与明細を作成</button>
+        </div>
+        
+        <div id="meisaiOutput" class="hidden">
+            <div class="meisai">
+                <div class="meisai-header">
+                    <h1>給 与 明 細 書</h1>
+                </div>
+                
+                <div class="meisai-info">
+                    <div class="meisai-info-left">
+                        <div><strong id="outputCompanyName"></strong></div>
+                    </div>
+                    <div class="meisai-info-right">
+                        <div>支給年月: <strong id="outputPayMonth"></strong></div>
+                        <div>氏名: <strong id="outputEmployeeName"></strong> 様</div>
+                        <div>役職: <strong id="outputPosition"></strong></div>
+                    </div>
+                </div>
+                
+                <table class="meisai-table">
+                    <thead>
+                        <tr>
+                            <th colspan="2">支給項目</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentItems">
+                    </tbody>
+                </table>
+                
+                <table class="meisai-table">
+                    <thead>
+                        <tr>
+                            <th colspan="2">控除項目</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deductionItems">
+                    </tbody>
+                </table>
+                
+                <div class="final-amount">
+                    差引支給額: <span id="finalAmount"></span>円
+                </div>
+                
+                <div class="notes" id="outputNotes"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function formatNumber(num) {
+            return num.toLocaleString('ja-JP');
+        }
+        
+        function generateMeisai() {
+            // 入力値取得
+            const payMonth = document.getElementById('payMonth').value;
+            const companyName = document.getElementById('companyName').value;
+            const employeeName = document.getElementById('employeeName').value;
+            const position = document.getElementById('position').value;
+            const baseSalary = parseInt(document.getElementById('baseSalary').value) || 0;
+            const commuteAllowance = parseInt(document.getElementById('commuteAllowance').value) || 0;
+            const otherAllowance = parseInt(document.getElementById('otherAllowance').value) || 0;
+            const healthInsurance = parseInt(document.getElementById('healthInsurance').value) || 0;
+            const pensionInsurance = parseInt(document.getElementById('pensionInsurance').value) || 0;
+            const careInsurance = parseInt(document.getElementById('careInsurance').value) || 0;
+            const employmentInsurance = parseInt(document.getElementById('employmentInsurance').value) || 0;
+            const incomeTax = parseInt(document.getElementById('incomeTax').value) || 0;
+            const residentTax = parseInt(document.getElementById('residentTax').value) || 0;
+            const otherDeduction = parseInt(document.getElementById('otherDeduction').value) || 0;
+            const notes = document.getElementById('notes').value;
+            
+            // 合計計算
+            const totalPayment = baseSalary + commuteAllowance + otherAllowance;
+            const totalDeduction = healthInsurance + pensionInsurance + careInsurance + 
+                                  employmentInsurance + incomeTax + residentTax + otherDeduction;
+            const finalAmount = totalPayment - totalDeduction;
+            
+            // 基本情報出力
+            document.getElementById('outputCompanyName').textContent = companyName;
+            document.getElementById('outputPayMonth').textContent = payMonth;
+            document.getElementById('outputEmployeeName').textContent = employeeName;
+            document.getElementById('outputPosition').textContent = position;
+            
+            // 支給項目テーブル作成
+            let paymentHTML = '';
+            if (baseSalary > 0) {
+                paymentHTML += `<tr><td class="item-name">役員報酬(基本給)</td><td class="amount">${formatNumber(baseSalary)}円</td></tr>`;
+            }
+            if (commuteAllowance > 0) {
+                paymentHTML += `<tr><td class="item-name">通勤手当</td><td class="amount">${formatNumber(commuteAllowance)}円</td></tr>`;
+            }
+            if (otherAllowance > 0) {
+                paymentHTML += `<tr><td class="item-name">その他手当</td><td class="amount">${formatNumber(otherAllowance)}円</td></tr>`;
+            }
+            paymentHTML += `<tr class="total-row"><td class="item-name">支給額合計</td><td class="amount">${formatNumber(totalPayment)}円</td></tr>`;
+            document.getElementById('paymentItems').innerHTML = paymentHTML;
+            
+            // 控除項目テーブル作成
+            let deductionHTML = '';
+            if (healthInsurance > 0) {
+                deductionHTML += `<tr><td class="item-name">健康保険料</td><td class="amount">${formatNumber(healthInsurance)}円</td></tr>`;
+            }
+            if (pensionInsurance > 0) {
+                deductionHTML += `<tr><td class="item-name">厚生年金保険料</td><td class="amount">${formatNumber(pensionInsurance)}円</td></tr>`;
+            }
+            if (careInsurance > 0) {
+                deductionHTML += `<tr><td class="item-name">介護保険料</td><td class="amount">${formatNumber(careInsurance)}円</td></tr>`;
+            }
+            if (employmentInsurance > 0) {
+                deductionHTML += `<tr><td class="item-name">雇用保険料</td><td class="amount">${formatNumber(employmentInsurance)}円</td></tr>`;
+            }
+            if (incomeTax > 0) {
+                deductionHTML += `<tr><td class="item-name">所得税</td><td class="amount">${formatNumber(incomeTax)}円</td></tr>`;
+            }
+            if (residentTax > 0) {
+                deductionHTML += `<tr><td class="item-name">住民税</td><td class="amount">${formatNumber(residentTax)}円</td></tr>`;
+            }
+            if (otherDeduction > 0) {
+                deductionHTML += `<tr><td class="item-name">その他控除</td><td class="amount">${formatNumber(otherDeduction)}円</td></tr>`;
+            }
+            deductionHTML += `<tr class="total-row"><td class="item-name">控除額合計</td><td class="amount">${formatNumber(totalDeduction)}円</td></tr>`;
+            document.getElementById('deductionItems').innerHTML = deductionHTML;
+            
+            // 差引支給額
+            document.getElementById('finalAmount').textContent = formatNumber(finalAmount);
+            
+            // 備考
+            if (notes) {
+                document.getElementById('outputNotes').textContent = '【備考】 ' + notes;
+                document.getElementById('outputNotes').style.display = 'block';
+            } else {
+                document.getElementById('outputNotes').style.display = 'none';
+            }
+            
+            // 明細表示
+            document.getElementById('meisaiOutput').classList.remove('hidden');
+            
+            // スクロール
+            document.getElementById('meisaiOutput').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
