@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>請求書</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page {
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+      input, textarea {
+        border: none !important;
+        background: transparent !important;
+      }
+    }
+    
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #f0f0f0;
+      color: #333;
+    }
+    
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      padding: 15mm 20mm;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    /* ヘッダー部分 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    
+    .header-right {
+      text-align: right;
+    }
+    
+    .header-right table {
+      margin-left: auto;
+      border-collapse: collapse;
+    }
+    
+    .header-right td {
+      border: 1px solid #333;
+      padding: 5px 15px;
+      font-size: 11px;
+    }
+    
+    .header-right td:first-child {
+      background: #f9f9f9;
+    }
+    
+    /* タイトル */
+    .title {
+      text-align: center;
+      font-size: 28px;
+      letter-spacing: 15px;
+      margin: 30px 0;
+      font-weight: normal;
+    }
+    
+    /* 宛先・発行者 */
+    .parties {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    
+    .client {
+      flex: 1;
+    }
+    
+    .client-name {
+      font-size: 16px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    
+    .client-name input {
+      font-size: 16px;
+      width: 200px;
+    }
+    
+    .issuer {
+      text-align: right;
+      font-size: 11px;
+    }
+    
+    .issuer-name {
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    
+    /* 挨拶文 */
+    .greeting {
+      margin: 15px 0;
+      font-size: 11px;
+    }
+    
+    /* 件名 */
+    .subject {
+      font-size: 14px;
+      margin: 20px 0 10px;
+    }
+    
+    /* 条件 */
+    .conditions {
+      font-size: 11px;
+      margin-bottom: 15px;
+      padding-left: 10px;
+    }
+    
+    .conditions p {
+      margin: 3px 0;
+    }
+    
+    /* 請求額ボックス */
+    .total-box {
+      border: 2px solid #333;
+      padding: 15px 20px;
+      margin: 20px 0;
+      display: inline-block;
+    }
+    
+    .total-label {
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+    
+    .total-amount {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    
+    /* 明細テーブル */
+    .detail-section {
+      margin: 25px 0;
+    }
+    
+    .detail-title {
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .detail-table th,
+    .detail-table td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+      font-size: 11px;
+    }
+    
+    .detail-table th {
+      background: #f5f5f5;
+      font-weight: normal;
+    }
+    
+    .detail-table td.text-left {
+      text-align: left;
+    }
+    
+    .detail-table td.text-right {
+      text-align: right;
+    }
+    
+    .detail-table tbody tr {
+      height: 35px;
+    }
+    
+    .detail-table input {
+      width: 100%;
+      text-align: inherit;
+    }
+    
+    .detail-table input.num {
+      text-align: right;
+    }
+    
+    /* 合計テーブル */
+    .summary-table {
+      margin-left: auto;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+    
+    .summary-table td {
+      border: 1px solid #333;
+      padding: 8px 20px;
+      font-size: 11px;
+    }
+    
+    .summary-table td:first-child {
+      background: #f5f5f5;
+      text-align: center;
+    }
+    
+    .summary-table td:last-child {
+      text-align: right;
+      min-width: 120px;
+    }
+    
+    /* 備考 */
+    .remarks {
+      margin-top: 30px;
+      border: 1px solid #333;
+      min-height: 80px;
+    }
+    
+    .remarks-title {
+      background: #f5f5f5;
+      padding: 8px 15px;
+      font-size: 11px;
+      border-bottom: 1px solid #333;
+    }
+    
+    .remarks-content {
+      padding: 10px 15px;
+    }
+    
+    .remarks-content textarea {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      resize: vertical;
+      font-size: 11px;
+    }
+    
+    /* 入力フィールド共通 */
+    input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      border: 1px dashed #ccc;
+      padding: 2px 5px;
+      background: #fffef5;
+    }
+    
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+      background: #fff;
+    }
+    
+    /* コントロールパネル */
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+    
+    .controls h3 {
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    
+    .controls button {
+      display: block;
+      width: 100%;
+      padding: 10px 20px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    
+    .btn-print {
+      background: #0066cc;
+      color: white;
+    }
+    
+    .btn-print:hover {
+      background: #0055aa;
+    }
+    
+    .btn-add {
+      background: #28a745;
+      color: white;
+    }
+    
+    .btn-add:hover {
+      background: #218838;
+    }
+    
+    .btn-remove {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .btn-remove:hover {
+      background: #c82333;
+    }
+    
+    .btn-calc {
+      background: #ffc107;
+      color: #333;
+    }
+    
+    .btn-calc:hover {
+      background: #e0a800;
+    }
+    
+    .controls small {
+      display: block;
+      margin-top: 10px;
+      color: #666;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <!-- コントロールパネル -->
+  <div class="controls no-print">
+    <h3>請求書操作</h3>
+    <button class="btn-calc" onclick="calculate()">金額を計算</button>
+    <button class="btn-add" onclick="addRow()">行を追加</button>
+    <button class="btn-remove" onclick="removeRow()">行を削除</button>
+    <button class="btn-print" onclick="window.print()">PDF出力 (Ctrl+P)</button>
+    <small>※印刷設定で「背景のグラフィック」をONにしてください</small>
+  </div>
+
+  <div class="page">
+    <!-- ヘッダー -->
+    <div class="header">
+      <div></div>
+      <div class="header-right">
+        <table>
+          <tr>
+            <td>請求書番号</td>
+            <td><input type="text" id="invoiceNo" value="" placeholder="請求書番号" style="width: 150px;"></td>
+          </tr>
+          <tr>
+            <td>請求日</td>
+            <td><input type="date" id="invoiceDate" style="width: 150px;"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- タイトル -->
+    <h1 class="title">請 求 書</h1>
+
+    <!-- 宛先・発行者 -->
+    <div class="parties">
+      <div class="client">
+        <div class="client-name">
+          <input type="text" id="clientName" value="" placeholder="宛先会社名"> 御中
+        </div>
+        <p class="greeting">毎度格別のお引き立てを賜り厚く御礼申し上げます。<br>下記の通り御請求申し上げます。</p>
+      </div>
+      <div class="issuer">
+        <div class="issuer-name"><input type="text" id="issuerName" value="" placeholder="発行者名" style="text-align: right;"></div>
+        <p><input type="text" id="issuerZip" value="" placeholder="〒000-0000" style="text-align: right; width: 100px;"></p>
+        <p><input type="text" id="issuerAddress" value="" placeholder="住所" style="text-align: right; width: 280px;"></p>
+        <p>適格請求書発行事業者登録番号：<input type="text" id="registrationNo" value="" placeholder="T0000000000000" style="width: 140px;"></p>
+      </div>
+    </div>
+
+    <!-- 件名 -->
+    <p class="subject">件名：<input type="text" id="subject" value="" placeholder="請求書（2025年○月）" style="width: 300px;"></p>
+
+    <!-- 条件 -->
+    <div class="conditions">
+      <p>＜御請求条件＞</p>
+      <p>お支払期限：<input type="date" id="paymentDue"></p>
+      <p>お支払条件：<input type="text" id="paymentMethod" value="" placeholder="銀行振込" style="width: 150px;"></p>
+      <p>振込先銀行：<input type="text" id="bankInfo" value="" placeholder="○○銀行 ○○支店 普通 0000000 口座名義" style="width: 400px;"></p>
+    </div>
+
+    <!-- 請求額 -->
+    <div class="total-box">
+      <p class="total-label">ご請求額（税込）</p>
+      <p class="total-amount">¥<span id="grandTotal">0</span></p>
+    </div>
+
+    <!-- 明細 -->
+    <div class="detail-section">
+      <p class="detail-title">請求明細</p>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">内容</th>
+            <th style="width: 20%;">詳細</th>
+            <th style="width: 15%;">単価</th>
+            <th style="width: 10%;">数量</th>
+            <th style="width: 10%;">単位</th>
+            <th style="width: 20%;">金額</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody">
+          <tr>
+            <td class="text-left"><input type="text" value="" placeholder="内容"></td>
+            <td><input type="text" value="" placeholder="詳細"></td>
+            <td><input type="text" class="num" value="" placeholder="0" data-type="unit"></td>
+            <td><input type="text" class="num" value="" placeholder="0" data-type="qty"></td>
+            <td><input type="text" value="" placeholder="式"></td>
+            <td class="text-right amount">¥0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 合計 -->
+    <table class="summary-table">
+      <tr>
+        <td>小計</td>
+        <td>¥<span id="subtotal">0</span></td>
+      </tr>
+      <tr>
+        <td>10% 対象</td>
+        <td>¥<span id="taxable">0</span></td>
+      </tr>
+      <tr>
+        <td>10% 消費税</td>
+        <td>¥<span id="tax">0</span></td>
+      </tr>
+      <tr>
+        <td>合計(税込)</td>
+        <td>¥<span id="total">0</span></td>
+      </tr>
+    </table>
+
+    <!-- 備考 -->
+    <div class="remarks">
+      <div class="remarks-title">備考</div>
+      <div class="remarks-content">
+        <textarea id="remarks" placeholder="備考を入力..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 初期化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 今日の日付を設定
+      const today = new Date();
+      const formatDate = (d) => d.toISOString().split('T')[0];
+      document.getElementById('invoiceDate').value = formatDate(today);
+      
+      // 支払期限（翌月15日）
+      const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 15);
+      document.getElementById('paymentDue').value = formatDate(nextMonth);
+      
+      calculate();
+    });
+
+    // 数値フォーマット
+    function formatNumber(num) {
+      return Math.floor(num).toLocaleString('ja-JP');
+    }
+
+    // 金額計算
+    function calculate() {
+      const rows = document.querySelectorAll('#detailBody tr');
+      let subtotal = 0;
+      
+      rows.forEach(row => {
+        const unitInput = row.querySelector('input[data-type="unit"]');
+        const qtyInput = row.querySelector('input[data-type="qty"]');
+        const amountCell = row.querySelector('.amount');
+        
+        if (unitInput && qtyInput && amountCell) {
+          const unit = parseFloat(unitInput.value) || 0;
+          const qty = parseFloat(qtyInput.value) || 0;
+          const amount = Math.floor(unit * qty);
+          subtotal += amount;
+          amountCell.textContent = '¥' + formatNumber(amount);
+        }
+      });
+      
+      const taxable = subtotal;
+      const tax = Math.floor(subtotal * 0.1);
+      const total = subtotal + tax;
+      
+      document.getElementById('subtotal').textContent = formatNumber(subtotal);
+      document.getElementById('taxable').textContent = formatNumber(taxable);
+      document.getElementById('tax').textContent = formatNumber(tax);
+      document.getElementById('total').textContent = formatNumber(total);
+      document.getElementById('grandTotal').textContent = formatNumber(total);
+    }
+
+    // 行追加
+    function addRow() {
+      const tbody = document.getElementById('detailBody');
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td class="text-left"><input type="text" value=""></td>
+        <td><input type="text" value=""></td>
+        <td><input type="text" class="num" value="0" data-type="unit"></td>
+        <td><input type="text" class="num" value="0" data-type="qty"></td>
+        <td><input type="text" value=""></td>
+        <td class="text-right amount">¥0</td>
+      `;
+      tbody.appendChild(newRow);
+    }
+
+    // 行削除
+    function removeRow() {
+      const tbody = document.getElementById('detailBody');
+      if (tbody.rows.length > 1) {
+        tbody.deleteRow(tbody.rows.length - 1);
+        calculate();
+      }
+    }
+
+    // 入力変更時に自動計算
+    document.addEventListener('input', function(e) {
+      if (e.target.matches('input[data-type="unit"], input[data-type="qty"]')) {
+        calculate();
+      }
+    });
+  </script>
+</body>
+</html>
